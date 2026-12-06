@@ -791,6 +791,9 @@ export default function MusicWidget({
           if (typeof data.info.duration === "number" && data.info.duration > 0) {
             setTotalDuration(Math.round(data.info.duration));
           }
+          if (typeof data.info.currentTime === "number" && data.info.currentTime >= 0) {
+            setCurrentTime(Math.floor(data.info.currentTime));
+          }
         }
       } catch {
         // Ignore non-JSON postMessage
@@ -1240,15 +1243,31 @@ export default function MusicWidget({
     setMusicPlaying(!musicPlaying);
   };
 
-  // Handle Seekbar click / scrub
-  const handleSeek = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const pos = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  // Handle Seekbar click / scrub (supports click & drag)
+  const seekToClientX = (clientX, targetEl) => {
+    const rect = targetEl.getBoundingClientRect();
+    const pos = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
     const targetSeconds = Math.floor(pos * totalDuration);
     setCurrentTime(targetSeconds);
     if (musicActive?.platform === "youtube") {
       sendYouTubeCmd("seekTo", [targetSeconds, true]);
     }
+  };
+
+  const handleSeek = (e) => {
+    seekToClientX(e.clientX, e.currentTarget);
+  };
+
+  const handleSeekMouseDown = (e) => {
+    const trackEl = e.currentTarget;
+    seekToClientX(e.clientX, trackEl);
+    const onMove = (moveEvt) => seekToClientX(moveEvt.clientX, trackEl);
+    const onUp = () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
   };
 
   // Sleep Timer Picker
@@ -1515,7 +1534,11 @@ export default function MusicWidget({
 
                 {/* ── 음악 시간 조절 바 (Interactive Seekbar) ── */}
                 <div className="music-seekbar-container">
-                  <div className="music-seekbar-track" onClick={handleSeek}>
+                  <div
+                    className="music-seekbar-track"
+                    onClick={handleSeek}
+                    onMouseDown={handleSeekMouseDown}
+                  >
                     <div
                       className="music-seekbar-fill"
                       style={{ width: `${progressPercent}%` }}
@@ -1853,7 +1876,25 @@ export default function MusicWidget({
                       <strong style={{ color: "#1ed760", display: "block", marginBottom: 4 }}>
                         크롬 확장 프로그램 설치 안내
                       </strong>
-                      유튜브나 스포티파이에서 듣는 곡을 링크 복사 없이 자동 동기화하려면 크롬 확장 프로그램을 설치해 연동하세요!
+                      유튜브나 스포티파이에서 듣는 곡을 링크 복사 없이 자동 동기화하려면 아래에서 확장 프로그램을 다운로드한 뒤, 크롬 주소창에 <code>chrome://extensions</code>를 입력해 우측 상단 &apos;개발자 모드&apos;를 켜고 압축 푼 폴더를 로드하세요.
+                      <div style={{ marginTop: 8 }}>
+                        <a
+                          href={`${import.meta.env.BASE_URL}planor-sync-extension.zip`}
+                          download="planor-sync-extension.zip"
+                          style={{
+                            display: "inline-block",
+                            padding: "6px 12px",
+                            borderRadius: 8,
+                            background: "#1ed760",
+                            color: "#000",
+                            fontWeight: 700,
+                            fontSize: 12,
+                            textDecoration: "none",
+                          }}
+                        >
+                          확장 프로그램 다운로드 (.zip)
+                        </a>
+                      </div>
                     </div>
                   )}
                   YouTube, Spotify, SoundCloud 링크를 입력하면 곡 제목을 자동 인식하여

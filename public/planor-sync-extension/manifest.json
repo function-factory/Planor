@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "Planor Music Sync",
+  "version": "1.0.0",
+  "description": "YouTube 및 Spotify에서 재생 중인 음악을 Planor 플레이어와 자동으로 동기화합니다.",
+  "permissions": ["tabs"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://www.youtube.com/*",
+        "*://music.youtube.com/*",
+        "*://open.spotify.com/*"
+      ],
+      "js": ["content-media.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "*://planor.kro.kr/*",
+        "*://*.github.io/*",
+        "http://localhost/*"
+      ],
+      "js": ["content-planor.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
