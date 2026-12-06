@@ -583,17 +583,14 @@ async function fetchOnlineLyrics(query, artistName = "") {
       url = `https://lrclib.net/api/search?q=${encodeURIComponent(cleanQuery)}`;
     }
 
-    const res = await fetch(url, {
-      headers: { "User-Agent": "Planor/1.0 (https://planor.app)" },
-    });
+    const res = await fetch(url);
     if (!res.ok) return null;
     const list = await res.json();
     if (!Array.isArray(list) || list.length === 0) {
       // Fallback: try q search if track+artist returned empty
       if (artistName) {
         const fallbackRes = await fetch(
-          `https://lrclib.net/api/search?q=${encodeURIComponent(cleanQuery)}`,
-          { headers: { "User-Agent": "Planor/1.0 (https://planor.app)" } }
+          `https://lrclib.net/api/search?q=${encodeURIComponent(cleanQuery)}`
         );
         if (fallbackRes.ok) {
           const fallbackList = await fallbackRes.json();
@@ -1208,7 +1205,7 @@ export default function MusicWidget({
       url: song.url || `https://www.youtube.com/watch?v=${song.videoId}`,
       videoId: song.videoId,
       embedUrl: song.videoId
-        ? `https://www.youtube.com/embed/${song.videoId}?autoplay=1&enablejsapi=1&origin=${encodeURIComponent(
+        ? `https://www.youtube.com/embed/${song.videoId}?autoplay=1&playsinline=1&enablejsapi=1&origin=${encodeURIComponent(
             window.location.origin
           )}`
         : null,
@@ -1331,10 +1328,10 @@ export default function MusicWidget({
         aria-hidden="true"
         style={{
           position: "fixed",
-          top: -9999,
-          left: -9999,
-          width: "1px",
-          height: "1px",
+          bottom: 0,
+          right: 0,
+          width: "200px",
+          height: "120px",
           opacity: 0.001,
           pointerEvents: "none",
           zIndex: -1,
@@ -1353,11 +1350,14 @@ export default function MusicWidget({
                   JSON.stringify({ event: "listening", id: 1 }),
                   "*"
                 );
+                if (musicPlaying) {
+                  sendYouTubeCmd("playVideo");
+                }
               } catch (err) {
                 console.warn("YouTube listening init error:", err);
               }
             }}
-            style={{ width: "1px", height: "1px", border: "none" }}
+            style={{ width: "200px", height: "120px", border: "none" }}
           />
         )}
       </div>
