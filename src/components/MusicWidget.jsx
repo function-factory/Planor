@@ -791,7 +791,9 @@ export default function MusicWidget({
             setTotalDuration(Math.round(data.info.duration));
           }
           if (typeof data.info.currentTime === "number" && data.info.currentTime >= 0) {
-            setCurrentTime(Math.floor(data.info.currentTime));
+            setCurrentTime((prev) =>
+              Math.abs(prev - data.info.currentTime) > 1.5 ? data.info.currentTime : prev
+            );
           }
         }
       } catch {
