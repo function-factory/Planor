@@ -730,7 +730,9 @@ export default function MusicWidget({
   setMusicPlaying,
 }) {
   const [now, setNow] = useState(new Date());
+  // External Link Modal & Extension Sync Notice
   const [showInputModal, setShowInputModal] = useState(false);
+  const [showExtAlert, setShowExtAlert] = useState(false);
   const [inputUrl, setInputUrl] = useState("");
   // User genre preference stats (Algorithmic recommendation ordering)
   const [genreStats, setGenreStats] = useState(() => {
@@ -1423,8 +1425,11 @@ export default function MusicWidget({
 
               <button
                 className="music-ctrl-icon-btn"
-                onClick={() => setShowInputModal(true)}
-                title="외부 음악 링크 연결 (Spotify, YouTube 등)"
+                onClick={() => {
+                  setShowExtAlert(true);
+                  setShowInputModal(true);
+                }}
+                title="앱 연동 (크롬 확장 프로그램 / 외부 링크 연결)"
               >
                 <Link2 size={18} />
               </button>
@@ -1445,6 +1450,25 @@ export default function MusicWidget({
               <div className="genre-banner-question">
                 <Headphones size={15} color="rgba(255,255,255,0.7)" />
                 <span>{currentGenre.question}</span>
+                <button
+                  onClick={() => {
+                    setShowExtAlert(true);
+                    setShowInputModal(true);
+                  }}
+                  style={{
+                    marginLeft: "auto",
+                    fontSize: 11,
+                    fontWeight: 600,
+                    padding: "4px 10px",
+                    borderRadius: 999,
+                    background: "rgba(30, 215, 96, 0.14)",
+                    border: "1px solid rgba(30, 215, 96, 0.35)",
+                    color: "#1ed760",
+                    cursor: "pointer",
+                  }}
+                >
+                  크롬 확장 프로그램으로 연동하세요!
+                </button>
               </div>
               <div className="genre-selector-pills">
                 {sortedGenres.map((g) => (
@@ -1813,6 +1837,25 @@ export default function MusicWidget({
                     lineHeight: 1.5,
                   }}
                 >
+                  {showExtAlert && (
+                    <div
+                      style={{
+                        marginBottom: 12,
+                        padding: "10px 12px",
+                        borderRadius: 12,
+                        background: "rgba(30, 215, 96, 0.12)",
+                        border: "1px solid rgba(30, 215, 96, 0.35)",
+                        color: "#d1fae5",
+                        fontSize: 12,
+                        lineHeight: 1.5,
+                      }}
+                    >
+                      <strong style={{ color: "#1ed760", display: "block", marginBottom: 4 }}>
+                        크롬 확장 프로그램 설치 안내
+                      </strong>
+                      유튜브나 스포티파이에서 듣는 곡을 링크 복사 없이 자동 동기화하려면 크롬 확장 프로그램을 설치해 연동하세요!
+                    </div>
+                  )}
                   YouTube, Spotify, SoundCloud 링크를 입력하면 곡 제목을 자동 인식하여
                   온라인 가사 데이터베이스에서 실시간 노래방 가사를 찾아옵니다.
                 </div>
