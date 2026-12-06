@@ -1,3 +1,4 @@
+/* global chrome */
 chrome.runtime.onMessage.addListener((msg) => {
   if (msg?.type === "PLANOR_SYNC_TRACK" && msg.track) {
     window.postMessage({ type: "PLANOR_SYNC_TRACK", track: msg.track }, "*");

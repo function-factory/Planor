@@ -1,3 +1,4 @@
+/* global chrome */
 // Reads currently playing track from YouTube / YouTube Music / Spotify Web
 function extractTrackInfo() {
   const host = location.hostname;
