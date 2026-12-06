@@ -730,6 +730,7 @@ export default function MusicWidget({
   // External Link Modal & Extension Sync Notice
   const [showInputModal, setShowInputModal] = useState(false);
   const [showExtAlert, setShowExtAlert] = useState(false);
+  const [isExtSynced, setIsExtSynced] = useState(false);
   const [inputUrl, setInputUrl] = useState("");
   // User genre preference stats (Algorithmic recommendation ordering)
   const [genreStats, setGenreStats] = useState(() => {
@@ -770,6 +771,7 @@ export default function MusicWidget({
       try {
         const data = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
         if (data?.type === "PLANOR_SYNC_TRACK" && data?.track?.title) {
+          setIsExtSynced(true);
           setMusicActive({
             title: data.track.title,
             artist: data.track.artist || "Unknown Artist",
@@ -1480,13 +1482,13 @@ export default function MusicWidget({
                     fontWeight: 600,
                     padding: "4px 10px",
                     borderRadius: 999,
-                    background: "rgba(30, 215, 96, 0.14)",
-                    border: "1px solid rgba(30, 215, 96, 0.35)",
+                    background: isExtSynced ? "rgba(30, 215, 96, 0.25)" : "rgba(30, 215, 96, 0.14)",
+                    border: "1px solid rgba(30, 215, 96, 0.45)",
                     color: "#1ed760",
                     cursor: "pointer",
                   }}
                 >
-                  크롬 확장 프로그램으로 연동하세요!
+                  {isExtSynced ? "확장 프로그램 연동됨 ✓" : "크롬 확장 프로그램으로 연동하세요!"}
                 </button>
               </div>
               <div className="genre-selector-pills">
@@ -1791,11 +1793,16 @@ export default function MusicWidget({
                             isActive ? "active-line" : isPast ? "past-line" : ""
                           }`}
                           onClick={() => {
+                            setCurrentLyricIndex(idx);
                             if (syncedLyrics && syncedLyrics[idx]) {
                               const targetSec = Math.floor(syncedLyrics[idx].time);
                               setCurrentTime(targetSec);
                               if (musicActive?.platform === "youtube") {
                                 sendYouTubeCmd("seekTo", [targetSec, true]);
+                                if (!musicPlaying) {
+                                  sendYouTubeCmd("playVideo");
+                                  setMusicPlaying(true);
+                                }
                               }
                             } else {
                               const segment = totalDuration / activeLyrics.length;
@@ -1803,6 +1810,10 @@ export default function MusicWidget({
                               setCurrentTime(targetSec);
                               if (musicActive?.platform === "youtube") {
                                 sendYouTubeCmd("seekTo", [targetSec, true]);
+                                if (!musicPlaying) {
+                                  sendYouTubeCmd("playVideo");
+                                  setMusicPlaying(true);
+                                }
                               }
                             }
                           }}
@@ -1874,9 +1885,12 @@ export default function MusicWidget({
                       }}
                     >
                       <strong style={{ color: "#1ed760", display: "block", marginBottom: 4 }}>
-                        크롬 확장 프로그램 설치 안내
+                        크롬 확장 프로그램 설치 및 연동 방법
                       </strong>
-                      유튜브나 스포티파이에서 듣는 곡을 링크 복사 없이 자동 동기화하려면 아래에서 확장 프로그램을 다운로드한 뒤, 크롬 주소창에 <code>chrome://extensions</code>를 입력해 우측 상단 &apos;개발자 모드&apos;를 켜고 압축 푼 폴더를 로드하세요.
+                      1. 아래 버튼으로 확장 프로그램(.zip)을 다운로드하고 압축을 풉니다.<br />
+                      2. 크롬 주소창에 <code>chrome://extensions</code> 입력 후 우측 상단 <b>개발자 모드</b>를 켭니다.<br />
+                      3. <b>압축해제된 확장 프로그램을 로드합니다</b>를 눌러 압축 푼 폴더를 선택합니다.<br />
+                      4. 유튜브나 스포티파이 웹에서 노래를 틀면 Planor에 자동 연동됩니다!
                       <div style={{ marginTop: 8 }}>
                         <a
                           href={`${import.meta.env.BASE_URL}planor-sync-extension.zip`}
