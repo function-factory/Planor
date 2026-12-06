@@ -1977,8 +1977,9 @@ input, textarea, select {
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-wrap: wrap;
   width: 100%;
-  gap: 20px;
+  gap: 14px;
   margin-top: 10px;
 }
 

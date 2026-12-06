@@ -428,6 +428,99 @@ const GENRE_RECOMMENDATIONS = [
       },
     ],
   },
+  {
+    id: "hiphop",
+    genre: "힙합 / R&B",
+    question: "리듬감 넘치는 힙합과 트렌디한 R&B는 어떨까요?",
+    desc: "그루브한 비트와 감각적인 플로우",
+    songs: [
+      {
+        title: "SPOT! (feat. JENNIE)",
+        artist: "ZICO",
+        platform: "youtube",
+        videoId: "xfqBQ2XhBCg",
+        duration: 167,
+        lyrics: [
+          "Up and down, round and round",
+          "We are ready to hit the spot",
+          "오늘 밤은 우리 둘만의 파티",
+          "리듬에 몸을 맡겨봐 지금 이 순간",
+        ],
+      },
+      {
+        title: "양화대교",
+        artist: "Zion.T",
+        platform: "youtube",
+        videoId: "uLUvHUzd4MA",
+        duration: 224,
+        lyrics: [
+          "우리 집에는 매일 나 홀로 있었지",
+          "아버지는 택시드라이버",
+          "어디냐고 여쭤보면 항상 양화대교",
+          "행복하자 우리 행복하자 아프지 말고",
+        ],
+      },
+      {
+        title: "비도 오고 그래서",
+        artist: "헤이즈 (Heize)",
+        platform: "youtube",
+        videoId: "afxLaQiLu-o",
+        duration: 207,
+        lyrics: [
+          "비도 오고 그래서 네 생각이 났어",
+          "생각이 나서 그래서 그랬던거지",
+          "별 의미 없었지",
+        ],
+      },
+    ],
+  },
+  {
+    id: "ost",
+    genre: "드라마 OST",
+    question: "명장면의 여운이 남는 감동적인 드라마 OST는 어떨까요?",
+    desc: "가슴을 울리는 서정적인 OST 명곡",
+    songs: [
+      {
+        title: "소나기",
+        artist: "이클립스 (ECLIPSE)",
+        platform: "youtube",
+        videoId: "0S0k-xO9n8w",
+        duration: 233,
+        lyrics: [
+          "그치지 않기를 바랐죠",
+          "처음 그대 내게로 오던 그날에",
+          "잠시 동안 적시는 그런 비가 아니길",
+          "간절히 난 바래왔었죠",
+        ],
+      },
+      {
+        title: "첫눈처럼 너에게 가겠다",
+        artist: "에일리",
+        platform: "youtube",
+        videoId: "6rS7OUGXUik",
+        duration: 230,
+        lyrics: [
+          "널 품기 전 알지 못했다",
+          "내 머문 세상 이토록 찬란한 것을",
+          "작은 숨결로 닿은 사람",
+          "겁 없이 나를 불러준 사랑",
+        ],
+      },
+      {
+        title: "모든 날, 모든 순간",
+        artist: "폴킴",
+        platform: "youtube",
+        videoId: "P_BCsV_0fH0",
+        duration: 211,
+        lyrics: [
+          "네가 없이 웃을 수 있을까",
+          "생각만 해도 눈물이나",
+          "힘겨운 날에도 너만 있으면",
+          "모든 순간이 찬란해져",
+        ],
+      },
+    ],
+  },
 ];
 
 const SLEEP_TIMER_OPTIONS = [
@@ -515,9 +608,26 @@ async function fetchOnlineLyrics(query, artistName = "") {
     const bestMatch = list.find((x) => x.syncedLyrics || x.plainLyrics) || list[0];
     return bestMatch;
   } catch (err) {
-    console.warn("가사 검색 오류:", err);
-    return null;
+    console.warn("LRCLIB 가사 검색 오류:", err);
   }
+
+  // Fallback: Lyrics.ovh (Keyless, CORS-enabled)
+  if (artistName) {
+    try {
+      const ovhRes = await fetch(
+        `https://api.lyrics.ovh/v1/${encodeURIComponent(artistName)}/${encodeURIComponent(cleanQuery)}`
+      );
+      if (ovhRes.ok) {
+        const ovhData = await ovhRes.json();
+        if (ovhData.lyrics) {
+          return { plainLyrics: ovhData.lyrics, syncedLyrics: null };
+        }
+      }
+    } catch (err) {
+      console.warn("Lyrics.ovh 가사 검색 오류:", err);
+    }
+  }
+  return null;
 }
 
 // Fetch YouTube oEmbed metadata for accurate title and author
@@ -622,11 +732,57 @@ export default function MusicWidget({
   const [now, setNow] = useState(new Date());
   const [showInputModal, setShowInputModal] = useState(false);
   const [inputUrl, setInputUrl] = useState("");
-  const [activeGenreId, setActiveGenreId] = useState("ballad");
+  // User genre preference stats (Algorithmic recommendation ordering)
+  const [genreStats, setGenreStats] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("planor-music-genre-stats") || "{}");
+    } catch {
+      return {};
+    }
+  });
+
+  const sortedGenres = [...GENRE_RECOMMENDATIONS].sort(
+    (a, b) => (genreStats[b.id] || 0) - (genreStats[a.id] || 0)
+  );
+
+  const [activeGenreId, setActiveGenreId] = useState(() => {
+    try {
+      const stats = JSON.parse(localStorage.getItem("planor-music-genre-stats") || "{}");
+      const top = Object.entries(stats).sort((a, b) => b[1] - a[1])[0]?.[0];
+      if (top && GENRE_RECOMMENDATIONS.some((g) => g.id === top)) return top;
+    } catch {
+      // ignore
+    }
+    return "ballad";
+  });
 
   // Track playback position & seeking
   const [currentTime, setCurrentTime] = useState(0);
-  const totalDuration = musicActive?.duration || 240;
+  const [totalDuration, setTotalDuration] = useState(musicActive?.duration || 240);
+
+  useEffect(() => {
+    setTotalDuration(musicActive?.duration || 240);
+    setCurrentTime(0);
+  }, [musicActive?.videoId, musicActive?.title, musicActive?.duration]);
+
+  // Listen to YouTube IFrame API infoDelivery for real duration & time
+  useEffect(() => {
+    const handleMessage = (event) => {
+      if (!event.origin || !event.origin.includes("youtube.com")) return;
+      try {
+        const data = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+        if (data?.event === "infoDelivery" && data?.info) {
+          if (typeof data.info.duration === "number" && data.info.duration > 0) {
+            setTotalDuration(Math.round(data.info.duration));
+          }
+        }
+      } catch {
+        // Ignore non-JSON postMessage
+      }
+    };
+    window.addEventListener("message", handleMessage);
+    return () => window.removeEventListener("message", handleMessage);
+  }, []);
 
   // Synced vs Plain lyrics state
   const [syncedLyrics, setSyncedLyrics] = useState(null); // Array of { time, text }
@@ -1044,6 +1200,17 @@ export default function MusicWidget({
     setCurrentLyricIndex(0);
     setCurrentTime(0);
     setShowInputModal(false);
+
+    // Record genre play count for algorithmic recommendation
+    setGenreStats((prev) => {
+      const next = { ...prev, [activeGenreId]: (prev[activeGenreId] || 0) + 1 };
+      try {
+        localStorage.setItem("planor-music-genre-stats", JSON.stringify(next));
+      } catch {
+        // ignore storage quota errors
+      }
+      return next;
+    });
   };
 
   const togglePlay = () => {
@@ -1145,6 +1312,16 @@ export default function MusicWidget({
             src={currentEmbedSrc}
             title="planor-persistent-music-player"
             allow="autoplay; encrypted-media; fullscreen"
+            onLoad={() => {
+              try {
+                iframeRef.current?.contentWindow?.postMessage(
+                  JSON.stringify({ event: "listening", id: 1 }),
+                  "*"
+                );
+              } catch (err) {
+                console.warn("YouTube listening init error:", err);
+              }
+            }}
             style={{ width: "1px", height: "1px", border: "none" }}
           />
         )}
@@ -1256,7 +1433,7 @@ export default function MusicWidget({
                 <span>{currentGenre.question}</span>
               </div>
               <div className="genre-selector-pills">
-                {GENRE_RECOMMENDATIONS.map((g) => (
+                {sortedGenres.map((g) => (
                   <button
                     key={g.id}
                     className={`genre-pill ${activeGenreId === g.id ? "active" : ""}`}
