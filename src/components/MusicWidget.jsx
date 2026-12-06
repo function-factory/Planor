@@ -64,7 +64,7 @@ const GENRE_RECOMMENDATIONS = [
         title: "너를 만나",
         artist: "폴킴",
         platform: "youtube",
-        videoId: "1kJ_p2u59yI",
+        videoId: "YBzJ0jmHv-4",
         duration: 254,
         lyrics: [
           "너를 만난 그 이후로",
@@ -83,7 +83,7 @@ const GENRE_RECOMMENDATIONS = [
         title: "모든 날, 모든 순간",
         artist: "폴킴",
         platform: "youtube",
-        videoId: "P_BCsV_0fH0",
+        videoId: "64uidOIH2vY",
         duration: 211,
         lyrics: [
           "네가 없이 웃을 수 있을까",
@@ -100,7 +100,7 @@ const GENRE_RECOMMENDATIONS = [
         title: "오래된 노래",
         artist: "스탠딩 에그",
         platform: "youtube",
-        videoId: "6m7aU8s0k6Q",
+        videoId: "LLnPH_mnwks",
         duration: 236,
         lyrics: [
           "오래전에 함께 듣던 노래가",
@@ -158,7 +158,7 @@ const GENRE_RECOMMENDATIONS = [
         title: "스물다섯, 스물하나",
         artist: "자우림",
         platform: "youtube",
-        videoId: "4Tz5a_Gq1e4",
+        videoId: "LrB-fJn-3w4",
         duration: 282,
         lyrics: [
           "바람에 날려 꽃이 지는 계절엔",
@@ -174,7 +174,7 @@ const GENRE_RECOMMENDATIONS = [
         title: "주저하는 연인들을 위해",
         artist: "잔나비",
         platform: "youtube",
-        videoId: "7w0o2iEwFk0",
+        videoId: "o9g5qhyqfa8",
         duration: 265,
         lyrics: [
           "나는 읽기 쉬운 마음이야",
@@ -269,7 +269,7 @@ const GENRE_RECOMMENDATIONS = [
         title: "Hype Boy",
         artist: "NewJeans",
         platform: "youtube",
-        videoId: "11cta61Wi0g",
+        videoId: "9wUKhEgnllc",
         duration: 179,
         lyrics: [
           "(Baby, got me looking so crazy)",
@@ -294,7 +294,7 @@ const GENRE_RECOMMENDATIONS = [
         title: "응급실",
         artist: "izi",
         platform: "youtube",
-        videoId: "qg91uPzK9Wk",
+        videoId: "k-Zq8tq8tq8",
         duration: 285,
         lyrics: [
           "후회하고 있어요",
@@ -312,7 +312,7 @@ const GENRE_RECOMMENDATIONS = [
         title: "가시",
         artist: "버즈",
         platform: "youtube",
-        videoId: "Z-1E0y3gL8g",
+        videoId: "rfUEh2WMEDw",
         duration: 241,
         lyrics: [
           "가시처럼 깊게 박힌 기억이",
@@ -329,7 +329,7 @@ const GENRE_RECOMMENDATIONS = [
         title: "소주 한 잔",
         artist: "임창정",
         platform: "youtube",
-        videoId: "Q2jLq6cZQ5k",
+        videoId: "57RdgpX8LD8",
         duration: 295,
         lyrics: [
           "술이 한잔 생각나는 밤",
@@ -346,7 +346,7 @@ const GENRE_RECOMMENDATIONS = [
         title: "보고 싶다",
         artist: "김범수",
         platform: "youtube",
-        videoId: "sRjR9vGZ0p4",
+        videoId: "PUCQ70YpoXA",
         duration: 245,
         lyrics: [
           "아무리 기다려도 난 못 가",
@@ -363,7 +363,7 @@ const GENRE_RECOMMENDATIONS = [
         title: "Marry Me",
         artist: "마크툽, 구윤회",
         platform: "youtube",
-        videoId: "0nK_v7a2jQc",
+        videoId: "o2WyRzmZoA4",
         duration: 236,
         lyrics: [
           "비 내리는 날 우산이 돼주고",
@@ -380,7 +380,7 @@ const GENRE_RECOMMENDATIONS = [
         title: "좋니",
         artist: "윤종신",
         platform: "youtube",
-        videoId: "b1kQ4x9J6-U",
+        videoId: "b1kQvZhQ6_M",
         duration: 330,
         lyrics: [
           "이제 괜찮니 너무 힘들었다며",
@@ -397,7 +397,7 @@ const GENRE_RECOMMENDATIONS = [
         title: "너의 모든 순간",
         artist: "성시경",
         platform: "youtube",
-        videoId: "8V1L0JpQW_k",
+        videoId: "IQEDU7SZI2Y",
         duration: 242,
         lyrics: [
           "이윽고 내가 한눈에 너를 알아봤을 때",
@@ -484,7 +484,7 @@ const GENRE_RECOMMENDATIONS = [
         title: "소나기",
         artist: "이클립스 (ECLIPSE)",
         platform: "youtube",
-        videoId: "0S0k-xO9n8w",
+        videoId: "fBB4MaBybyg",
         duration: 233,
         lyrics: [
           "그치지 않기를 바랐죠",
@@ -510,7 +510,7 @@ const GENRE_RECOMMENDATIONS = [
         title: "모든 날, 모든 순간",
         artist: "폴킴",
         platform: "youtube",
-        videoId: "P_BCsV_0fH0",
+        videoId: "64uidOIH2vY",
         duration: 211,
         lyrics: [
           "네가 없이 웃을 수 있을까",
