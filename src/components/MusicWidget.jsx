@@ -23,6 +23,15 @@ import {
   Repeat,
   Headphones,
 } from "lucide-react";
+import {
+  getSpotifyClientId,
+  setSpotifyClientId,
+  getSpotifyToken,
+  logoutSpotify,
+  startSpotifyLogin,
+  handleSpotifyCallback,
+  fetchSpotifyCurrentlyPlaying,
+} from "../utils/spotifyAuth";
 
 // Platform meta definitions
 const PLATFORMS = {
@@ -731,6 +740,8 @@ export default function MusicWidget({
   const [showInputModal, setShowInputModal] = useState(false);
   const [showExtAlert, setShowExtAlert] = useState(false);
   const [isExtSynced, setIsExtSynced] = useState(false);
+  const [spotifyConnected, setSpotifyConnected] = useState(() => Boolean(getSpotifyToken()));
+  const [spotifyClientIdInput, setSpotifyClientIdInput] = useState(() => getSpotifyClientId());
   const [inputUrl, setInputUrl] = useState("");
   // User genre preference stats (Algorithmic recommendation ordering)
   const [genreStats, setGenreStats] = useState(() => {
@@ -764,6 +775,51 @@ export default function MusicWidget({
     setTotalDuration(musicActive?.duration || 240);
     setCurrentTime(0);
   }, [musicActive?.videoId, musicActive?.title, musicActive?.duration]);
+
+  // Spotify OAuth callback & real-time polling (PC/Mobile app sync)
+  useEffect(() => {
+    handleSpotifyCallback().then((ok) => {
+      if (ok) setSpotifyConnected(true);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!spotifyConnected) return;
+    let active = true;
+    const syncNow = async () => {
+      const track = await fetchSpotifyCurrentlyPlaying();
+      if (!active || !track) return;
+      if (track.unauthorized) {
+        setSpotifyConnected(false);
+        return;
+      }
+      setIsExtSynced(true);
+      setMusicActive((prev) => {
+        if (prev?.title === track.title && prev?.artist === track.artist && prev?.platform === "spotify") {
+          return prev;
+        }
+        return {
+          title: track.title,
+          artist: track.artist,
+          platform: "spotify",
+          duration: track.duration,
+          url: track.url,
+          videoId: null,
+          embedUrl: null,
+          lyrics: [],
+        };
+      });
+      setTotalDuration(track.duration);
+      setCurrentTime(track.progressSec);
+      setMusicPlaying(track.isPlaying);
+    };
+    syncNow();
+    const timer = setInterval(syncNow, 3000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [spotifyConnected, setMusicActive, setMusicPlaying]);
 
   // Listen to YouTube IFrame API infoDelivery & external extension sync bridge
   useEffect(() => {
@@ -1887,6 +1943,75 @@ export default function MusicWidget({
                       }}
                     >
                       <strong style={{ color: "#1ed760", display: "block", marginBottom: 4 }}>
+                        Spotify 앱 자동 동기화 (PC / 모바일)
+                      </strong>
+                      {spotifyConnected ? (
+                        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
+                          <span>Spotify 계정이 연결되어 있습니다 ✓</span>
+                          <button
+                            onClick={() => {
+                              logoutSpotify();
+                              setSpotifyConnected(false);
+                            }}
+                            style={{
+                              padding: "4px 10px",
+                              borderRadius: 8,
+                              background: "rgba(255,255,255,0.12)",
+                              color: "#fff",
+                              fontSize: 11,
+                              cursor: "pointer",
+                            }}
+                          >
+                            연결 해제
+                          </button>
+                        </div>
+                      ) : (
+                        <div style={{ marginBottom: 10 }}>
+                          {!import.meta.env.VITE_SPOTIFY_CLIENT_ID && (
+                            <input
+                              type="text"
+                              value={spotifyClientIdInput}
+                              onChange={(e) => {
+                                setSpotifyClientIdInput(e.target.value);
+                                setSpotifyClientId(e.target.value);
+                              }}
+                              placeholder="Spotify Client ID 입력"
+                              style={{
+                                width: "100%",
+                                marginBottom: 6,
+                                padding: "6px 10px",
+                                borderRadius: 8,
+                                border: "1px solid rgba(255,255,255,0.2)",
+                                background: "rgba(0,0,0,0.3)",
+                                color: "#fff",
+                                fontSize: 12,
+                              }}
+                            />
+                          )}
+                          <button
+                            onClick={() => {
+                              const cid = spotifyClientIdInput || getSpotifyClientId();
+                              if (!cid) {
+                                alert("Spotify Client ID를 입력해주세요.");
+                                return;
+                              }
+                              startSpotifyLogin(cid);
+                            }}
+                            style={{
+                              padding: "6px 12px",
+                              borderRadius: 8,
+                              background: "#1db954",
+                              color: "#000",
+                              fontWeight: 700,
+                              fontSize: 12,
+                              cursor: "pointer",
+                            }}
+                          >
+                            Spotify 계정 연결하기
+                          </button>
+                        </div>
+                      )}
+                      <strong style={{ color: "#1ed760", display: "block", marginBottom: 4, marginTop: 6 }}>
                         크롬 확장 프로그램 설치 및 연동 방법
                       </strong>
                       1. 아래 버튼으로 확장 프로그램(.zip)을 다운로드하고 압축을 풉니다.<br />
