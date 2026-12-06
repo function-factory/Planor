@@ -765,12 +765,26 @@ export default function MusicWidget({
     setCurrentTime(0);
   }, [musicActive?.videoId, musicActive?.title, musicActive?.duration]);
 
-  // Listen to YouTube IFrame API infoDelivery for real duration & time
+  // Listen to YouTube IFrame API infoDelivery & external extension sync bridge
   useEffect(() => {
     const handleMessage = (event) => {
-      if (!event.origin || !event.origin.includes("youtube.com")) return;
       try {
         const data = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+        if (data?.type === "PLANOR_SYNC_TRACK" && data?.track?.title) {
+          setMusicActive({
+            title: data.track.title,
+            artist: data.track.artist || "Unknown Artist",
+            platform: data.track.platform || "spotify",
+            duration: data.track.duration || 240,
+            url: data.track.url || "",
+            videoId: data.track.videoId || null,
+            embedUrl: data.track.embedUrl || null,
+            lyrics: data.track.lyrics || [],
+          });
+          setMusicPlaying(Boolean(data.track.isPlaying ?? true));
+          return;
+        }
+        if (!event.origin || !event.origin.includes("youtube.com")) return;
         if (data?.event === "infoDelivery" && data?.info) {
           if (typeof data.info.duration === "number" && data.info.duration > 0) {
             setTotalDuration(Math.round(data.info.duration));
@@ -782,7 +796,7 @@ export default function MusicWidget({
     };
     window.addEventListener("message", handleMessage);
     return () => window.removeEventListener("message", handleMessage);
-  }, []);
+  }, [setMusicActive, setMusicPlaying]);
 
   // Synced vs Plain lyrics state
   const [syncedLyrics, setSyncedLyrics] = useState(null); // Array of { time, text }
